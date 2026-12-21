@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.trial_alarm_six.twa",
+        "sha256_cert_fingerprints": ["AD:A8:36:95:56:03:26:FA:82:48:2B:71:14:99:78:5F:00:98:BC:5F:C1:BE:C7:BF:6E:0A:39:1F:02:AC:B3:24"]
+      }
+    }]
