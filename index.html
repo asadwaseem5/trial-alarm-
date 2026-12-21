@@ -1,77 +1,305 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="Track free trials, see live countdowns, and get reminders before subscriptions renew.">
-  <title>TrialAlarm — Free Trial Tracker</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>TrialAlarm - Free Trial Reminder</title>
+  <link rel="manifest" href="/manifest.json">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.07);
+    }
+    h1 { margin-top: 0; text-align: center; }
+    .description {
+      text-align: center;
+      color: #6b7280;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+    label { display: block; margin: 18px 0 8px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 18px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .secondary { background: #111827; }
+    #status {
+      margin-top: 18px;
+      text-align: center;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .trial {
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .trial small { display: block; color: #6b7280; margin-top: 5px; }
+    .delete-btn {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      background: #dc2626;
+      font-size: 13px;
+    }
+    .section-title { margin-top: 32px; }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="TrialAlarm home"><span class="brand-mark">⏰</span> TrialAlarm</a>
-    <div class="header-actions">
-      <button class="btn btn-quiet" id="testAlarmBtn" type="button">▶ Test alarm</button>
-      <button class="btn btn-quiet" id="notifyBtn" type="button">Enable notifications</button>
-    </div>
-  </header>
 
-  <main class="shell">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">STAY AHEAD OF RENEWALS</p>
-        <h1>Never miss a free trial ending.</h1>
-        <p class="hero-copy">Keep your trials in one place and know exactly how much time is left.</p>
-      </div>
-      <div class="hero-stat"><span id="activeCount">0</span><small>active trials</small></div>
-    </section>
+  <main class="container">
+    <h1>TrialAlarm</h1>
+    <p class="description">
+      Track your free trials and get a reminder 24 hours before they end.
+    </p>
 
-    <section class="panel form-panel" aria-labelledby="addHeading">
-      <div class="section-heading">
-        <div><p class="eyebrow">YOUR SUBSCRIPTIONS</p><h2 id="addHeading">Add a free trial</h2></div>
-      </div>
-      <form id="trialForm" class="trial-form">
-        <label class="field service-field">
-          <span>Service name</span>
-          <input id="serviceName" name="serviceName" type="text" maxlength="70" placeholder="e.g. Netflix, Adobe, Spotify" required autocomplete="off">
-        </label>
-        <label class="field">
-          <span>Trial end date</span>
-          <input id="endDate" name="endDate" type="date" required>
-        </label>
-        <label class="field">
-          <span>End time / reminder time</span>
-          <input id="reminderTime" name="reminderTime" type="time" value="09:00" required>
-        </label>
-        <button class="btn btn-primary add-btn" type="submit">＋ Add trial</button>
-      </form>
-      <p class="form-note">The selected date and time are treated as the trial's end time. TrialAlarm alerts 24 hours before it when the app is open.</p>
-    </section>
+    <button id="enableNotifications" class="secondary">
+      Enable Push Notifications
+    </button>
 
-    <section class="trials-section">
-      <div class="section-heading list-heading">
-        <div><p class="eyebrow">YOUR OVERVIEW</p><h2>Tracked trials <span class="count-pill" id="trialCount">0</span></h2></div>
-        <label class="search-wrap"><span class="sr-only">Search trials</span><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search trials…"></label>
-      </div>
-      <div id="trialList" class="trial-grid" aria-live="polite"></div>
-      <div id="emptyState" class="empty-state">
-        <div class="empty-icon">◷</div><h3>No trials yet</h3><p>Add your first free trial above to start tracking it.</p>
-      </div>
-    </section>
-    <p class="privacy-note">Your trial details are saved on this device using LocalStorage. No account required.</p>
+    <form id="trialForm">
+      <label for="serviceName">Service Name</label>
+      <input type="text" id="serviceName" placeholder="e.g. Netflix, Spotify" required>
+
+      <label for="endDate">Trial End Date & Time</label>
+      <input type="datetime-local" id="endDate" required>
+
+      <button type="submit" id="saveBtn">Save Trial</button>
+    </form>
+
+    <div id="status" role="status"></div>
+
+    <h2 class="section-title">My Trials</h2>
+    <div id="trialList">Loading trials...</div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer>TrialAlarm <span>•</span> A simple way to stay in control of free trials.</footer>
-  <script src="app.js" defer>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, deleteDoc, doc, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('pwabuilder-sw.js');
-  }
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfeOe_zeRSvVwrBayma7nlXC4qXmdkH2Y",
+      authDomain: "trialalarm-c0ed6.firebaseapp.com",
+      projectId: "trialalarm-c0ed6",
+      storageBucket: "trialalarm-c0ed6.firebasestorage.app",
+      messagingSenderId: "168535821871",
+      appId: "1:168535821871:web:fda6964c40bdbe73c300da",
+      measurementId: "G-DL9VN9M2TM"
+    };
 
+    const VAPID_KEY = "BN-4-ROp6FKNeIqOjQD5QN8Jxw_xZ4kFUOPPhOuq6K4wqRrTvST9Zcc90xAoug17r68gKl8hhGWR7dpj2tblDTo";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let messaging = null;
+    let currentUser = null;
+    let fcmToken = null;
+    let serviceWorkerRegistration = null;
+
+    const statusBox = document.getElementById("status");
+    const trialList = document.getElementById("trialList");
+    const saveBtn = document.getElementById("saveBtn");
+
+    function showStatus(message, isError = false) {
+      statusBox.textContent = message;
+      statusBox.style.color = isError ? "#dc2626" : "#15803d";
+    }
+
+    async function initializeUser() {
+      try {
+        const result = await signInAnonymously(auth);
+        currentUser = result.user;
+        await loadTrials();
+      } catch (error) {
+        console.error("Firebase authentication error:", error);
+        showStatus("Firebase login failed: " + error.message, true);
+      }
+    }
+
+    async function initializeMessaging() {
+      try {
+        if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported.");
+        const supported = await isSupported();
+        if (!supported) throw new Error("Push notifications are not supported in this browser.");
+
+        serviceWorkerRegistration = await navigator.serviceWorker.register("./sw.js");
+        await navigator.serviceWorker.ready;
+        messaging = getMessaging(app);
+
+        onMessage(messaging, (payload) => {
+          const title = payload.notification?.title || payload.data?.title || "TrialAlarm Reminder";
+          const body = payload.notification?.body || payload.data?.body || "Your trial is ending soon.";
+          showStatus(title + ": " + body);
+        });
+      } catch (error) {
+        console.error("Messaging initialization error:", error);
+        showStatus(error.message, true);
+      }
+    }
+
+    async function enablePushNotifications() {
+      try {
+        if (!messaging || !serviceWorkerRegistration) await initializeMessaging();
+        if (!messaging || !serviceWorkerRegistration) throw new Error("Messaging could not be initialized.");
+
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") throw new Error("Notification permission was not granted.");
+
+        fcmToken = await getToken(messaging, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration
+        });
+
+        if (!fcmToken) throw new Error("Could not obtain FCM token.");
+
+        localStorage.setItem("trialalarm.fcmToken", fcmToken);
+        showStatus("Push notifications enabled successfully!");
+        await loadTrials();
+      } catch (error) {
+        console.error("Push notification error:", error);
+        showStatus(error.message, true);
+      }
+    }
+
+    async function saveTrial(event) {
+      event.preventDefault();
+      if (!currentUser) { showStatus("Please wait. Firebase is initializing.", true); return; }
+      if (!fcmToken) { showStatus("Please enable push notifications first.", true); return; }
+
+      const serviceName = document.getElementById("serviceName").value.trim();
+      const endDateValue = document.getElementById("endDate").value;
+      if (!serviceName || !endDateValue) { showStatus("Please fill in all fields.", true); return; }
+
+      const endDate = new Date(endDateValue);
+      if (Number.isNaN(endDate.getTime())) { showStatus("Please select a valid end date and time.", true); return; }
+
+      const notifyAt = new Date(endDate.getTime() - 24 * 60 * 60 * 1000);
+      if (notifyAt <= new Date()) {
+        showStatus("The 24-hour reminder time has already passed.", true);
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      try {
+        await addDoc(collection(db, "trials"), {
+          serviceName: serviceName,
+          notifyAt: Timestamp.fromDate(notifyAt),
+          fcmToken: fcmToken,
+          sent: false,
+          ownerUid: currentUser.uid,
+          endDate: Timestamp.fromDate(endDate),
+          createdAt: Timestamp.now()
+        });
+
+        document.getElementById("trialForm").reset();
+        showStatus("Trial saved successfully!");
+        await loadTrials();
+      } catch (error) {
+        console.error("Firestore save error:", error);
+        showStatus("Could not save trial: " + error.message, true);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Trial";
+      }
+    }
+
+    async function loadTrials() {
+      if (!currentUser) return;
+      try {
+        const trialsQuery = query(collection(db, "trials"), where("ownerUid", "==", currentUser.uid));
+        const snapshot = await getDocs(trialsQuery);
+        trialList.innerHTML = "";
+
+        if (snapshot.empty) {
+          trialList.textContent = "No trials added yet.";
+          return;
+        }
+
+        snapshot.forEach((trialDoc) => {
+          const trial = trialDoc.data();
+          const item = document.createElement("div");
+          item.className = "trial";
+
+          const details = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = trial.serviceName || "Unnamed service";
+
+          const date = document.createElement("small");
+          date.textContent = trial.endDate ? "Ends: " + trial.endDate.toDate().toLocaleString() : "End date unavailable";
+
+          details.appendChild(name);
+          details.appendChild(date);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "delete-btn";
+          deleteButton.textContent = "Delete";
+          deleteButton.addEventListener("click", async () => {
+            try {
+              await deleteDoc(doc(db, "trials", trialDoc.id));
+              await loadTrials();
+              showStatus("Trial deleted.");
+            } catch (error) {
+              showStatus("Could not delete trial: " + error.message, true);
+            }
+          });
+
+          item.appendChild(details);
+          item.appendChild(deleteButton);
+          trialList.appendChild(item);
+        });
+      } catch (error) {
+        console.error("Firestore load error:", error);
+        trialList.textContent = "Could not load trials.";
+      }
+    }
+
+    document.getElementById("trialForm").addEventListener("submit", saveTrial);
+    document.getElementById("enableNotifications").addEventListener("click", enablePushNotifications);
+
+    await initializeMessaging();
+    await initializeUser();
   </script>
 </body>
 </html>
