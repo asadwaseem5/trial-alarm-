@@ -5,24 +5,27 @@ admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 const db = admin.firestore();
 
 async function checkAlarms() {
-  const now = admin.firestore.Timestamp.now();
+  const nowMillis = Date.now();
   const snapshot = await db.collection('trials')
     .where('sent', '==', false)
-    .where('notifyAt', '<=', now)
     .get();
 
   for (const doc of snapshot.docs) {
     const data = doc.data();
-    if (data.fcmToken) {
-      await admin.messaging().send({
-        token: data.fcmToken,
-        notification: {
-          title: '⏰ TrialAlarm: Cancel Today!',
-          body: `Your ${data.serviceName} free trial ends in 24 hours!`
-        }
-      });
+    const notifyMillis = data.notifyAt ? data.notifyAt.toMillis() : 0;
+
+    if (notifyMillis <= nowMillis) {
+      if (data.fcmToken) {
+        await admin.messaging().send({
+          token: data.fcmToken,
+          notification: {
+            title: '⏰ TrialAlarm: Cancel Today!',
+            body: `Your ${data.serviceName} free trial ends in 24 hours!`
+          }
+        });
+      }
+      await doc.ref.update({ sent: true });
     }
-    await doc.ref.update({ sent: true });
   }
 }
 checkAlarms();
