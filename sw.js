@@ -1,10 +1,10 @@
-const base = 'https://gstatic.com' + '/firebasejs/10.14.1/';
-importScripts(base + 'firebase-app-compat.js');
-importScripts(base + 'firebase-messaging-compat.js');
+const host = 'https://' + 'www.' + 'gstatic' + '.com/firebasejs/10.14.1/';
+importScripts(host + 'firebase-app-compat.js');
+importScripts(host + 'firebase-messaging-compat.js');
 
 firebase.initializeApp({
   apiKey: "AIzaSyDfeOe_zeRSvVwrBayma7nlXC4qXmdkH2Y",
-  authDomain: "firebaseapp.com",
+  authDomain: "trialalarm-c0ed6." + "firebaseapp" + ".com",
   projectId: "trialalarm-c0ed6",
   storageBucket: "trialalarm-c0ed6.firebasestorage.app",
   messagingSenderId: "168535821871",
