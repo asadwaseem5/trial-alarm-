@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Track free trials, see live countdowns, and get reminders before subscriptions renew.">
+  <title>TrialAlarm — Free Trial Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="TrialAlarm home"><span class="brand-mark">⏰</span> TrialAlarm</a>
+    <div class="header-actions">
+      <button class="btn btn-quiet" id="testAlarmBtn" type="button">▶ Test alarm</button>
+      <button class="btn btn-quiet" id="notifyBtn" type="button">Enable notifications</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">STAY AHEAD OF RENEWALS</p>
+        <h1>Never miss a free trial ending.</h1>
+        <p class="hero-copy">Keep your trials in one place and know exactly how much time is left.</p>
+      </div>
+      <div class="hero-stat"><span id="activeCount">0</span><small>active trials</small></div>
+    </section>
+
+    <section class="panel form-panel" aria-labelledby="addHeading">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR SUBSCRIPTIONS</p><h2 id="addHeading">Add a free trial</h2></div>
+      </div>
+      <form id="trialForm" class="trial-form">
+        <label class="field service-field">
+          <span>Service name</span>
+          <input id="serviceName" name="serviceName" type="text" maxlength="70" placeholder="e.g. Netflix, Adobe, Spotify" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Trial end date</span>
+          <input id="endDate" name="endDate" type="date" required>
+        </label>
+        <label class="field">
+          <span>End time / reminder time</span>
+          <input id="reminderTime" name="reminderTime" type="time" value="09:00" required>
+        </label>
+        <button class="btn btn-primary add-btn" type="submit">＋ Add trial</button>
+      </form>
+      <p class="form-note">The selected date and time are treated as the trial's end time. TrialAlarm alerts 24 hours before it when the app is open.</p>
+    </section>
+
+    <section class="trials-section">
+      <div class="section-heading list-heading">
+        <div><p class="eyebrow">YOUR OVERVIEW</p><h2>Tracked trials <span class="count-pill" id="trialCount">0</span></h2></div>
+        <label class="search-wrap"><span class="sr-only">Search trials</span><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search trials…"></label>
+      </div>
+      <div id="trialList" class="trial-grid" aria-live="polite"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">◷</div><h3>No trials yet</h3><p>Add your first free trial above to start tracking it.</p>
+      </div>
+    </section>
+    <p class="privacy-note">Your trial details are saved on this device using LocalStorage. No account required.</p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>TrialAlarm <span>•</span> A simple way to stay in control of free trials.</footer>
+  <script src="app.js" defer>
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('pwabuilder-sw.js');
+  }
+
+  </script>
+</body>
+</html>
